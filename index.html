@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Química do Dano — Césio-137</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(11, 24, 43, 0.78);
+      --panel-2: rgba(16, 33, 58, 0.88);
+      --text: #eef4ff;
+      --muted: #b7c7e6;
+      --accent: #5bd5ff;
+      --accent-2: #ff6fb3;
+      --accent-3: #ffd166;
+      --good: #64e291;
+      --warn: #ffb454;
+      --danger: #ff6b6b;
+      --shadow: 0 12px 40px rgba(0,0,0,0.28);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: radial-gradient(circle at top, #14305a 0%, #07111f 55%, #040910 100%); color: var(--text); }
+    body { min-height: 100vh; }
+
+    .hero {
+      padding: 44px 18px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 260px; height: 260px; right: -60px; top: -20px;
+      background: linear-gradient(135deg, var(--accent), transparent 70%);
+    }
+
+    .hero::after {
+      width: 220px; height: 220px; left: -40px; bottom: -50px;
+      background: linear-gradient(135deg, var(--accent-2), transparent 70%);
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px; background: rgba(91,213,255,0.12);
+      color: #dff8ff; border: 1px solid rgba(91,213,255,0.25);
+      font-size: 0.92rem; backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 18px 0 10px; font-size: clamp(2rem, 5vw, 4rem); line-height: 0.95;
+      letter-spacing: -0.04em; max-width: 900px;
+    }
+
+    .sub {
+      max-width: 760px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.6;
+    }
+
+    .grid {
+      display: grid; gap: 18px; padding: 8px 18px 40px;
+      grid-template-columns: repeat(12, 1fr);
+      max-width: 1180px; margin: 0 auto;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card h2, .card h3 { margin: 0 0 10px; letter-spacing: -0.03em; }
+    .card p { color: var(--muted); line-height: 1.6; }
+    .span-12 { grid-column: span 12; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .tab-btn, button, input[type="range"] {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn, .action {
+      border: 0; cursor: pointer; color: var(--text);
+      background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: 14px;
+      font-weight: 700; transition: 0.2s ease;
+    }
+    .tab-btn.active, .action:hover { background: linear-gradient(135deg, var(--accent), #4598ff); color: #031320; }
+    .tab-btn:hover { transform: translateY(-1px); }
+
+    .sim-stage {
+      position: relative; min-height: 310px; overflow: hidden; margin-top: 16px;
+      border-radius: 20px; background: radial-gradient(circle at 30% 20%, rgba(91,213,255,0.13), transparent 30%), linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.12));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .legend {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;
+      color: var(--muted); font-size: 0.94rem;
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px;
+    }
+
+    .molecule {
+      position: absolute; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.25); color: white;
+      transition: transform 0.45s ease, opacity 0.35s ease, left 0.45s ease, top 0.45s ease, background 0.35s ease;
+      user-select: none;
+    }
+
+    .water { background: linear-gradient(135deg, #3bb6ff, #215bff); }
+    .radical { background: linear-gradient(135deg, #ff7ac6, #ff4d6d); }
+    .electron { background: linear-gradient(135deg, #79f2c0, #27c98a); color: #022016; }
+    .oxygen { background: linear-gradient(135deg, #ffb454, #ff7a00); }
+    .organic { background: linear-gradient(135deg, #b794ff, #7f5cff); }
+    .lipid { background: linear-gradient(135deg, #ffd166, #ff9f1c); color: #3a2200; }
+    .protein { background: linear-gradient(135deg, #8ce99a, #2bcb72); color: #062512; }
+    .dna { background: linear-gradient(135deg, #ff8fab, #fb5607); }
+    .damaged { background: linear-gradient(135deg, #ff6b6b, #c1121f) !important; }
+
+    .controls { display: grid; gap: 12px; margin-top: 14px; }
+    .control-row { display: grid; gap: 8px; }
+    label { font-weight: 700; color: #f6fbff; }
+    .value-line { display: flex; align-items: center; justify-content: space-between; color: var(--muted); }
+
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer;
+    }
+
+    .info-box {
+      margin-top: 14px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.05); color: var(--muted);
+      border-left: 4px solid var(--accent);
+    }
+
+    .equation {
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 1.1rem; line-height: 1.8; color: #f7fbff;
+      background: rgba(255,255,255,0.05); padding: 14px 16px; border-radius: 16px; overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .path { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .pill {
+      padding: 10px 12px; border-radius: 999px; background: rgba(255,255,255,0.07);
+      color: #eff6ff; font-weight: 700; font-size: 0.94rem;
+    }
+
+    .meter {
+      margin-top: 16px; height: 16px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .meter-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--good), var(--warn), var(--danger)); transition: width 0.35s ease;
+    }
+
+    .quiz-option {
+      width: 100%; text-align: left; margin-top: 10px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05); color: var(--text); padding: 14px 16px; border-radius: 16px; cursor: pointer; font-weight: 600;
+    }
+    .quiz-option:hover { background: rgba(255,255,255,0.09); }
+    .result { margin-top: 12px; font-weight: 800; }
+
+    .footer-note { text-align: center; color: #aabbdc; padding: 8px 18px 42px; }
+
+    @media (max-width: 920px) {
+      .span-7, .span-5, .span-6, .span-4 { grid-column: span 12; }
+      .hero { padding-top: 28px; }
+      .card { padding: 16px; }
+      .sim-stage { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="wrap">
+      <div class="badge">⚛️ Química Orgânica + Radioquímica + Biologia Molecular</div>
+      <h1>Química do Dano: como o Césio-137 afeta o organismo</h1>
+      <p class="sub">
+        Uma página interativa para ensino universitário mostrando a sequência conceitual do dano químico: <strong>contaminação interna → emissão de radiação → radiólise da água → formação de radicais → ataque a biomoléculas</strong>.
+      </p>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="card span-7">
+      <h2>Simulação 1 — Da radiação aos radicais</h2>
+      <p>
+        Ajuste a intensidade da radiação e observe o aumento qualitativo da formação de espécies reativas. A ideia didática aqui é mostrar o início da química do dano, sem transformar isso em cálculo dosimétrico real.
+      </p>
+
+      <div class="controls">
+        <div class="control-row">
+          <div class="value-line">
+            <label for="radiationRange">Intensidade relativa da radiação</label>
+            <strong id="radiationValue">50%</strong>
+          </div>
+          <input id="radiationRange" type="range" min="0" max="100" value="50" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="action" id="startRad">Iniciar simulação</button>
+          <button class="action" id="resetRad">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="sim-stage" id="radStage"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#3bb6ff"></span>Água</span>
+        <span><span class="dot" style="background:#ff4d6d"></span>Radical •OH</span>
+        <span><span class="dot" style="background:#27c98a"></span>e<sup>-</sup><sub>aq</sub></span>
+        <span><span class="dot" style="background:#ff7a00"></span>O₂ / espécies oxidantes</span>
+      </div>
+
+      <div class="equation">
+        H₂O ⟶ radiação ionizante ⟶ •OH + e<sup>-</sup><sub>aq</sub> + •H + H₂O₂
+      </div>
+
+      <div class="info-box" id="radInfo">
+        Em organismos, a água é o principal alvo inicial da radiação. O radical hidroxila <strong>(•OH)</strong> é uma das espécies mais reativas e importantes para explicar o dano químico indireto.
+      </div>
+    </section>
+
+    <section class="card span-5">
+      <h2>Conceito-chave</h2>
+      <p>
+        O <strong>Cs-137</strong> não precisa se ligar covalentemente a biomoléculas para produzir dano orgânico. O efeito central é a <strong>deposição de energia da radiação</strong>, que desencadeia reações químicas no meio biológico.
+      </p>
+      <div class="path">
+        <span class="pill">Cs⁺ nos tecidos</span>
+        <span class="pill">emissão β/γ</span>
+        <span class="pill">radiólise da água</span>
+        <span class="pill">radicais reativos</span>
+        <span class="pill">oxidação biomolecular</span>
+        <span class="pill">efeito biológico</span>
+      </div>
+
+      <div class="meter"><div class="meter-bar" id="damageMeter"></div></div>
+      <p id="damageText" style="margin-top:10px; font-weight:700; color:#eff6ff;">Nível qualitativo de dano oxidativo: moderado</p>
+
+      <div class="equation">
+        RH + •OH ⟶ R• + H₂O<br/>
+        R• + O₂ ⟶ ROO•<br/>
+        ROO• + RH ⟶ ROOH + R•
+      </div>
+    </section>
+
+    <section class="card span-12">
+      <h2>Simulação 2 — Qual biomolécula você quer explorar?</h2>
+      <p>
+        Escolha um alvo e veja as reações orgânicas mais prováveis e suas consequências estruturais. Esta seção conecta a radioquímica aos temas clássicos de Química Orgânica e Bioquímica.
+      </p>
+      <div class="tabs">
+        <button class="tab-btn active" data-target="lipid">Lipídios</button>
+        <button class="tab-btn" data-target="protein">Proteínas</button>
+        <button class="tab-btn" data-target="dna">DNA</button>
+      </div>
+
+      <div class="grid" style="padding:16px 0 0; max-width:none;">
+        <div class="span-6">
+          <div class="sim-stage" id="bioStage"></div>
+        </div>
+        <div class="span-6">
+          <div class="card" style="margin:0; background:rgba(255,255,255,0.04);">
+            <h3 id="bioTitle">Lipídios de membrana</h3>
+            <p id="bioText"></p>
+            <div class="equation" id="bioEquation"></div>
+            <div class="info-box" id="bioImpact"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Simulação 3 — Linha do processo</h2>
+      <p>
+        Clique nas etapas para acompanhar a narrativa molecular do dano. Excelente para conduzir a aula em ritmo de investigação com os estudantes.
+      </p>
+      <div class="tabs" id="processTabs">
+        <button class="tab-btn active" data-step="0">1. Contaminação</button>
+        <button class="tab-btn" data-step="1">2. Emissão</button>
+        <button class="tab-btn" data-step="2">3. Água</button>
+        <button class="tab-btn" data-step="3">4. Radicais</button>
+        <button class="tab-btn" data-step="4">5. Dano</button>
+      </div>
+      <div class="info-box" id="processBox">
+        O césio no organismo se distribui nos tecidos moles e funciona como fonte interna de radiação.
+      </div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Quiz rápido</h2>
+      <p id="quizQuestion">Qual é uma das espécies mais importantes geradas na radiólise da água para explicar o dano oxidativo indireto?</p>
+      <button class="quiz-option" data-correct="true">Radical hidroxila (•OH)</button>
+      <button class="quiz-option" data-correct="false">Nitrogênio molecular (N₂)</button>
+      <button class="quiz-option" data-correct="false">Hélio (He)</button>
+      <button class="quiz-option" data-correct="false">Cloreto (Cl⁻)</button>
+      <div class="result" id="quizResult"></div>
+    </section>
+
+    <section class="card span-12">
+      <h2>Modo desafio — Missão Césio-137</h2>
+      <p>
+        Agora o conteúdo vira experiência. O estudante informa seu nome, responde perguntas em tempo real e acompanha a pontuação final. O ranking fica salvo no próprio navegador do aparelho, ótimo para uso em aula e em laboratório de informática.
+      </p>
+      <div class="grid" style="padding:16px 0 0; max-width:none;">
+        <div class="span-6">
+          <div class="card" style="margin:0; background:rgba(255,255,255,0.04);">
+            <h3>Começar o desafio</h3>
+            <div class="controls">
+              <div class="control-row">
+                <label for="playerName">Nome do estudante</label>
+                <input id="playerName" type="text" placeholder="Digite seu nome" style="width:100%; padding:14px 16px; border-radius:16px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.06); color:var(--text); font-size:1rem;" />
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="action" id="startGame">Iniciar desafio</button>
+                <button class="action" id="nextQuestion">Próxima questão</button>
+                <button class="action" id="resetGame">Reiniciar jogo</button>
+              </div>
+            </div>
+
+            <div class="info-box" style="margin-top:16px;">
+              <strong>Pontuação:</strong> <span id="scoreValue">0</span> pontos<br/>
+              <strong>Tempo:</strong> <span id="timeValue">140</span> s<br/>
+              <strong>Questão:</strong> <span id="questionIndex">0</span>/<span id="questionTotal">5</span>
+            </div>
+
+            <div class="meter"><div class="meter-bar" id="timeBar" style="width:100%"></div></div>
+
+            <div class="card" style="margin-top:16px; background:rgba(255,255,255,0.03);">
+              <h3 id="gameQuestionTitle">Pronto para jogar?</h3>
+              <p id="gameQuestionText">Clique em <strong>Iniciar desafio</strong> para abrir as perguntas.</p>
+              <div id="gameOptions"></div>
+              <div class="result" id="gameFeedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="span-6">
+          <div class="card" style="margin:0; background:rgba(255,255,255,0.04);">
+            <h3>Ranking da turma</h3>
+            <p style="margin-top:0;">Os melhores resultados ficam registrados no navegador deste dispositivo.</p>
+            <div id="rankingBoard" style="display:grid; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer-note">Material didático interativo • foco em compreensão conceitual • adequado para aula universitária e uso em celular</p>
+
+  <script>
+    const radStage = document.getElementById('radStage');
+    const radiationRange = document.getElementById('radiationRange');
+    const radiationValue = document.getElementById('radiationValue');
+    const damageMeter = document.getElementById('damageMeter');
+    const damageText = document.getElementById('damageText');
+    const radInfo = document.getElementById('radInfo');
+    let radTimer = null;
+
+    function updateMeter(v) {
+      damageMeter.style.width = `${v}%`;
+      let label = 'baixo';
+      if (v > 30) label = 'moderado';
+      if (v > 65) label = 'alto';
+      damageText.textContent = `Nível qualitativo de dano oxidativo: ${label}`;
+    }
+
+    function placeNode(cls, text, x, y) {
+      const el = document.createElement('div');
+      el.className = `molecule ${cls}`;
+      el.textContent = text;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      radStage.appendChild(el);
+      return el;
+    }
+
+    function seedWater() {
+      radStage.innerHTML = '';
+      const positions = [[8,18],[20,10],[28,26],[12,52],[25,58],[40,16],[45,48],[58,26],[70,12],[78,48],[86,24],[62,60]];
+      positions.forEach(([x,y]) => placeNode('water','H₂O',x,y));
+    }
+
+    function simulateRadiolysis() {
+      clearInterval(radTimer);
+      seedWater();
+      const intensity = Number(radiationRange.value);
+      updateMeter(intensity);
+      const speed = Math.max(220, 1100 - intensity * 7);
+      radInfo.innerHTML = intensity < 35
+        ? 'Com menor intensidade relativa, a geração de espécies reativas é mais discreta. Ainda assim, a lógica química permanece: <strong>água → radicais → ataque biomolecular</strong>.'
+        : intensity < 70
+          ? 'Com intensidade intermediária, aumenta a probabilidade de formação de <strong>•OH</strong>, elétron aquoso e espécies oxidantes secundárias.'
+          : 'Em intensidade elevada, cresce qualitativamente a produção de espécies reativas, ampliando o potencial de <strong>oxidação em cadeia</strong> em biomoléculas.';
+
+      radTimer = setInterval(() => {
+        const waters = [...radStage.querySelectorAll('.water')];
+        if (!waters.length) return;
+        const target = waters[Math.floor(Math.random() * waters.length)];
+        const x = parseFloat(target.style.left);
+        const y = parseFloat(target.style.top);
+        target.classList.remove('water');
+        target.classList.add('radical');
+        target.textContent = '•OH';
+        target.style.transform = 'scale(1.1)';
+        setTimeout(() => target.style.transform = 'scale(1)', 250);
+
+        if (Math.random() < intensity / 100) {
+          const e = placeNode('electron','e⁻', Math.min(92, x + 8), Math.max(4, y - 6));
+          setTimeout(() => e.style.opacity = '0.2', 850);
+          setTimeout(() => e.remove(), 1300);
+        }
+        if (Math.random() < intensity / 120) {
+          const o = placeNode('oxygen','O₂•⁻', Math.max(4, x - 6), Math.min(82, y + 8));
+          setTimeout(() => o.style.opacity = '0.15', 1100);
+          setTimeout(() => o.remove(), 1700);
+        }
+      }, speed);
+    }
+
+    radiationRange.addEventListener('input', () => {
+      radiationValue.textContent = `${radiationRange.value}%`;
+      updateMeter(Number(radiationRange.value));
+    });
+    document.getElementById('startRad').addEventListener('click', simulateRadiolysis);
+    document.getElementById('resetRad').addEventListener('click', () => {
+      clearInterval(radTimer);
+      seedWater();
+      radInfo.textContent = 'Em organismos, a água é o principal alvo inicial da radiação. O radical hidroxila (•OH) é uma das espécies mais reativas e importantes para explicar o dano químico indireto.';
+    });
+
+    seedWater();
+    updateMeter(50);
+
+    const bioStage = document.getElementById('bioStage');
+    const bioTitle = document.getElementById('bioTitle');
+    const bioText = document.getElementById('bioText');
+    const bioEquation = document.getElementById('bioEquation');
+    const bioImpact = document.getElementById('bioImpact');
+
+    const bioData = {
+      lipid: {
+        title: 'Lipídios de membrana',
+        text: 'Ácidos graxos insaturados são alvos clássicos de peroxidação. O radical inicial gera um radical lipídico, que reage com O₂ e propaga oxidação em cadeia.',
+        eq: 'LH + •OH ⟶ L• + H₂O<br/>L• + O₂ ⟶ LOO•<br/>LOO• + LH ⟶ LOOH + L•',
+        impact: 'Resultado esperado: perda de fluidez adequada, aumento de permeabilidade e dano de membrana.',
+        render() {
+          bioStage.innerHTML = '';
+          for (let i=0;i<18;i++) {
+            const head = document.createElement('div');
+            head.className = 'molecule lipid';
+            head.textContent = 'L';
+            head.style.left = `${6 + (i%6)*14}%`;
+            head.style.top = `${10 + Math.floor(i/6)*26}%`;
+            head.style.width = '42px'; head.style.height = '42px';
+            bioStage.appendChild(head);
+          }
+          const radical = document.createElement('div');
+          radical.className = 'molecule radical';
+          radical.textContent = '•OH';
+          radical.style.left = '72%'; radical.style.top = '18%';
+          bioStage.appendChild(radical);
+          setTimeout(() => {
+            const targets = [...bioStage.querySelectorAll('.lipid')].slice(4,9);
+            targets.forEach((t, i) => setTimeout(() => t.classList.add('damaged'), i*120));
+          }, 500);
+        }
+      },
+      protein: {
+        title: 'Proteínas',
+        text: 'Resíduos sulfurados, aromáticos e estruturas tridimensionais são sensíveis à oxidação. A consequência química inclui carbonilação, alteração conformacional e inativação.',
+        eq: 'Proteína-H + •OH ⟶ Proteína• + H₂O<br/>Proteína• + O₂ ⟶ produtos oxidados<br/>oxidação ⟶ perda de função / fragmentação',
+        impact: 'Resultado esperado: enzimas menos ativas, alteração estrutural e prejuízo funcional.',
+        render() {
+          bioStage.innerHTML = '';
+          const chain = [];
+          const points = [[12,56],[20,40],[30,60],[40,30],[52,52],[63,36],[75,58]];
+          points.forEach(([x,y], idx) => {
+            const aa = document.createElement('div');
+            aa.className = 'molecule protein';
+            aa.textContent = idx % 2 === 0 ? 'AA' : 'S';
+            aa.style.left = `${x}%`; aa.style.top = `${y}%`;
+            aa.style.width = '44px'; aa.style.height = '44px';
+            bioStage.appendChild(aa); chain.push(aa);
+          });
+          const radical = document.createElement('div');
+          radical.className = 'molecule radical';
+          radical.textContent = '•OH';
+          radical.style.left = '70%'; radical.style.top = '16%';
+          bioStage.appendChild(radical);
+          setTimeout(() => chain.slice(2,5).forEach((n, i) => setTimeout(() => n.classList.add('damaged'), i*150)), 500);
+        }
+      },
+      dna: {
+        title: 'DNA',
+        text: 'O dano pode atingir bases nitrogenadas e a desoxirribose, favorecendo lesões oxidativas, quebras de fita simples ou dupla e erros de reparo.',
+        eq: 'DNA-H + •OH ⟶ DNA• ⟶ quebra de fita<br/>Guanina + •OH ⟶ produtos oxidados (ex.: 8-oxo-dG)',
+        impact: 'Resultado esperado: mutações, instabilidade genômica e aumento do risco de câncer.',
+        render() {
+          bioStage.innerHTML = '';
+          for (let i=0;i<8;i++) {
+            const left = document.createElement('div');
+            left.className = 'molecule dna';
+            left.textContent = i%2===0 ? 'A' : 'G';
+            left.style.left = `${26 + Math.sin(i)*5}%`; left.style.top = `${8 + i*10}%`;
+            left.style.width = '38px'; left.style.height = '38px';
+            const right = document.createElement('div');
+            right.className = 'molecule dna';
+            right.textContent = i%2===0 ? 'T' : 'C';
+            right.style.left = `${56 + Math.cos(i)*5}%`; right.style.top = `${8 + i*10}%`;
+            right.style.width = '38px'; right.style.height = '38px';
+            bioStage.appendChild(left); bioStage.appendChild(right);
+          }
+          const radical = document.createElement('div');
+          radical.className = 'molecule radical';
+          radical.textContent = '•OH';
+          radical.style.left = '74%'; radical.style.top = '24%';
+          bioStage.appendChild(radical);
+          setTimeout(() => {
+            const nodes = [...bioStage.querySelectorAll('.dna')];
+            [5,6,9,10].forEach((idx, i) => setTimeout(() => nodes[idx]?.classList.add('damaged'), i*120));
+          }, 500);
+        }
+      }
+    };
+
+    function setBio(target) {
+      const data = bioData[target];
+      bioTitle.textContent = data.title;
+      bioText.textContent = data.text;
+      bioEquation.innerHTML = data.eq;
+      bioImpact.textContent = data.impact;
+      data.render();
+      document.querySelectorAll('[data-target]').forEach(btn => btn.classList.toggle('active', btn.dataset.target === target));
+    }
+
+    document.querySelectorAll('[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => setBio(btn.dataset.target));
+    });
+    setBio('lipid');
+
+    const processTexts = [
+      'O césio no organismo se distribui nos tecidos moles e funciona como fonte interna de radiação.',
+      'O radionuclídeo emite radiação ionizante, depositando energia no meio biológico.',
+      'Como a água é a molécula mais abundante, ela se torna o principal alvo químico inicial.',
+      'A radiólise da água forma espécies reativas, especialmente o radical hidroxila (•OH).',
+      'Os radicais passam a oxidar lipídios, proteínas e DNA, conectando a química ao efeito biológico.'
+    ];
+
+    const processBox = document.getElementById('processBox');
+    document.querySelectorAll('#processTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#processTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        processBox.textContent = processTexts[Number(btn.dataset.step)];
+      });
+    });
+
+    document.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ok = btn.dataset.correct === 'true';
+        const out = document.getElementById('quizResult');
+        out.style.color = ok ? '#64e291' : '#ffb454';
+        out.textContent = ok
+          ? 'Correto. O radical hidroxila é uma peça central para explicar o dano químico indireto.'
+          : 'Não é essa. Relembre: a radiólise da água gera espécies reativas, e a mais destacada aqui é o radical hidroxila (•OH).';
+      });
+    });
+
+    const questions = [
+      {
+        title: 'Questão 1',
+        text: 'Qual é a molécula mais abundante no organismo e principal alvo químico inicial da radiação?',
+        options: ['Água', 'Glicose', 'DNA', 'Colesterol'],
+        answer: 0,
+        explanation: 'A água domina o meio biológico, por isso a radiólise da água é central.'
+      },
+      {
+        title: 'Questão 2',
+        text: 'Qual espécie reativa é mais usada didaticamente para explicar o dano oxidativo indireto?',
+        options: ['•OH', 'Na⁺', 'Ca²⁺', 'N₂'],
+        answer: 0,
+        explanation: 'O radical hidroxila é altamente reativo e ataca biomoléculas.'
+      },
+      {
+        title: 'Questão 3',
+        text: 'Na peroxidação lipídica, o radical orgânico reage rapidamente com qual molécula?',
+        options: ['O₂', 'HCl', 'NH₃', 'He'],
+        answer: 0,
+        explanation: 'O radical reage com O₂ formando radical peroxila.'
+      },
+      {
+        title: 'Questão 4',
+        text: 'Uma consequência importante do dano oxidativo ao DNA é:',
+        options: ['Mutação', 'Aumento instantâneo de ATP', 'Síntese de amido', 'Neutralização total'],
+        answer: 0,
+        explanation: 'Lesões no DNA podem levar a mutações e instabilidade genômica.'
+      },
+      {
+        title: 'Questão 5',
+        text: 'O papel principal do Cs-137 na química do dano é:',
+        options: ['Ser fonte de radiação ionizante', 'Formar ligação peptídica', 'Atuar como catalisador enzimático normal', 'Virar DNA'],
+        answer: 0,
+        explanation: 'Ele atua como fonte física da radiação, iniciando a cascata química.'
+      }
+    ];
+
+    const playerName = document.getElementById('playerName');
+    const startGame = document.getElementById('startGame');
+    const nextQuestion = document.getElementById('nextQuestion');
+    const resetGame = document.getElementById('resetGame');
+    const scoreValue = document.getElementById('scoreValue');
+    const timeValue = document.getElementById('timeValue');
+    const questionIndex = document.getElementById('questionIndex');
+    const questionTotal = document.getElementById('questionTotal');
+    const timeBar = document.getElementById('timeBar');
+    const gameQuestionTitle = document.getElementById('gameQuestionTitle');
+    const gameQuestionText = document.getElementById('gameQuestionText');
+    const gameOptions = document.getElementById('gameOptions');
+    const gameFeedback = document.getElementById('gameFeedback');
+    const rankingBoard = document.getElementById('rankingBoard');
+
+    questionTotal.textContent = questions.length;
+
+    let gameState = {
+      started: false,
+      index: 0,
+      score: 0,
+      timeLeft: 140,
+      answeredCurrent: false,
+      timer: null,
+      player: ''
+    };
+
+    function renderRanking() {
+      const ranking = JSON.parse(localStorage.getItem('rankingCesio137') || '[]');
+      rankingBoard.innerHTML = '';
+      if (!ranking.length) {
+        rankingBoard.innerHTML = '<div class="info-box">Ainda não há pontuações registradas neste dispositivo.</div>';
+        return;
+      }
+      ranking.slice(0, 8).forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.style.padding = '12px 14px';
+        row.style.borderRadius = '16px';
+        row.style.background = 'rgba(255,255,255,0.05)';
+        row.style.border = '1px solid rgba(255,255,255,0.08)';
+        row.innerHTML = `<strong>#${idx+1} ${item.name}</strong><br/><span style="color:var(--muted)">${item.score} pontos • ${item.time}s restantes</span>`;
+        rankingBoard.appendChild(row);
+      });
+    }
+
+    function saveRanking(name, score, time) {
+      const ranking = JSON.parse(localStorage.getItem('rankingCesio137') || '[]');
+      ranking.push({ name, score, time });
+      ranking.sort((a,b) => b.score - a.score || b.time - a.time);
+      localStorage.setItem('rankingCesio137', JSON.stringify(ranking.slice(0, 20)));
+      renderRanking();
+    }
+
+    function updateGameHUD() {
+      scoreValue.textContent = gameState.score;
+      timeValue.textContent = gameState.timeLeft;
+      questionIndex.textContent = Math.min(gameState.index, questions.length);
+      timeBar.style.width = `${(gameState.timeLeft / 140) * 100}%`;
+    }
+
+    function endGame(message) {
+      clearInterval(gameState.timer);
+      gameState.started = false;
+      gameQuestionTitle.textContent = 'Desafio encerrado';
+      gameQuestionText.textContent = message;
+      gameOptions.innerHTML = '';
+      if (gameState.player) saveRanking(gameState.player, gameState.score, gameState.timeLeft);
+      gameFeedback.style.color = '#64e291';
+      gameFeedback.textContent = `Pontuação final: ${gameState.score} pontos.`;
+    }
+
+    function renderQuestion() {
+      updateGameHUD();
+      if (gameState.index >= questions.length) {
+        endGame(`Excelente, ${gameState.player || 'estudante'}! Você concluiu a missão.`);
+        return;
+      }
+      const q = questions[gameState.index];
+      gameState.answeredCurrent = false;
+      gameQuestionTitle.textContent = q.title;
+      gameQuestionText.textContent = q.text;
+      gameFeedback.textContent = '';
+      gameOptions.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => answerQuestion(idx));
+        gameOptions.appendChild(btn);
+      });
+    }
+
+    function answerQuestion(choice) {
+      if (!gameState.started || gameState.answeredCurrent) return;
+      const q = questions[gameState.index];
+      gameState.answeredCurrent = true;
+      const correct = choice === q.answer;
+      if (correct) {
+        gameState.score += 100;
+        gameFeedback.style.color = '#64e291';
+        gameFeedback.textContent = `Correto. ${q.explanation}`;
+      } else {
+        gameFeedback.style.color = '#ffb454';
+        gameFeedback.textContent = `Quase. ${q.explanation}`;
+      }
+      updateGameHUD();
+    }
+
+    startGame.addEventListener('click', () => {
+      const name = playerName.value.trim();
+      if (!name) {
+        gameFeedback.style.color = '#ffb454';
+        gameFeedback.textContent = 'Digite o nome do estudante para iniciar.';
+        return;
+      }
+      clearInterval(gameState.timer);
+      gameState = { started: true, index: 0, score: 0, timeLeft: 140, answeredCurrent: false, timer: null, player: name };
+      updateGameHUD();
+      renderQuestion();
+      gameState.timer = setInterval(() => {
+        gameState.timeLeft -= 1;
+        updateGameHUD();
+        if (gameState.timeLeft <= 0) {
+          gameState.timeLeft = 0;
+          updateGameHUD();
+          endGame(`Tempo encerrado, ${gameState.player}.`);
+        }
+      }, 1000);
+    });
+
+    nextQuestion.addEventListener('click', () => {
+      if (!gameState.started) return;
+      if (!gameState.answeredCurrent) {
+        gameFeedback.style.color = '#ffb454';
+        gameFeedback.textContent = 'Responda a questão atual antes de avançar.';
+        return;
+      }
+      gameState.index += 1;
+      renderQuestion();
+    });
+
+    resetGame.addEventListener('click', () => {
+      clearInterval(gameState.timer);
+      gameState = { started: false, index: 0, score: 0, timeLeft: 140, answeredCurrent: false, timer: null, player: '' };
+      updateGameHUD();
+      gameQuestionTitle.textContent = 'Pronto para jogar?';
+      gameQuestionText.textContent = 'Clique em Iniciar desafio para abrir as perguntas.';
+      gameOptions.innerHTML = '';
+      gameFeedback.textContent = '';
+    });
+
+    updateGameHUD();
+    renderRanking();
+  </script>
+</body>
+</html>
